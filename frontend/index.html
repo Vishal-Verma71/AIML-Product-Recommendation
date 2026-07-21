@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>OccasionFinder — Smart Product Recommendations</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="noise"></div>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <div class="badge">
+                <span class="badge-dot"></span>
+                AI-Powered Recommendations
+            </div>
+            <h1>Find the Perfect Gift<br><span class="gradient-text">for Any Occasion</span></h1>
+            <p class="hero-subtitle">Type any occasion and discover curated products matched by intelligent semantic analysis and keyword scoring.</p>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <div class="search-box" id="searchBox">
+                    <svg class="search-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input
+                        type="text"
+                        id="occasionInput"
+                        placeholder="Type an occasion... e.g. Birthday, Wedding, Diwali, Chhath Puja"
+                        autocomplete="off"
+                    >
+                    <button id="searchBtn" class="search-btn" disabled>
+                        <span class="btn-text">Search</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Quick Suggestions -->
+                <div class="suggestions" id="suggestions">
+                    <span class="suggestion-label">Popular:</span>
+                    <button class="suggestion-chip" data-occasion="Birthday">Birthday</button>
+                    <button class="suggestion-chip" data-occasion="Wedding">Wedding</button>
+                    <button class="suggestion-chip" data-occasion="Diwali">Diwali</button>
+                    <button class="suggestion-chip" data-occasion="Valentine's Day">Valentine's Day</button>
+                    <button class="suggestion-chip" data-occasion="Chhath Puja">Chhath Puja</button>
+                    <button class="suggestion-chip" data-occasion="Corporate Gift">Corporate Gift</button>
+                    <button class="suggestion-chip" data-occasion="Anniversary">Anniversary</button>
+                    <button class="suggestion-chip" data-occasion="Bihar">Bihar</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Results Section -->
+    <main class="results-section" id="resultsSection">
+        <!-- Loading State -->
+        <div class="loading-state" id="loadingState" style="display:none;">
+            <div class="loader">
+                <div class="loader-ring"></div>
+                <div class="loader-ring"></div>
+                <div class="loader-ring"></div>
+            </div>
+            <p>Finding the best matches for "<span id="loadingOccasion"></span>"...</p>
+        </div>
+
+        <!-- Results Header -->
+        <div class="results-header" id="resultsHeader" style="display:none;">
+            <div class="results-info">
+                <h2>Results for <span class="highlight" id="resultOccasion"></span></h2>
+                <p id="resultCount"></p>
+            </div>
+            <div class="sort-controls">
+                <button class="sort-btn active" data-sort="score">Relevance</button>
+                <button class="sort-btn" data-sort="price-low">Price: Low</button>
+                <button class="sort-btn" data-sort="price-high">Price: High</button>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="product-grid" id="productGrid"></div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" style="display:none;">
+            <div class="empty-icon">
+                <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    <path d="M8 11h6" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h3>No products found</h3>
+            <p>Try a different occasion or check your spelling.</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Built with FastAPI + TF-IDF Hybrid Recommendation Engine</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
