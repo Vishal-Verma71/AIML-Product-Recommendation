@@ -6,6 +6,18 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
 
+try:
+    from sentence_transformers import SentenceTransformer
+    EMBEDDING_MODEL = SentenceTransformer("all-MiniLM-L6-v2")
+except Exception:
+    EMBEDDING_MODEL = None
+
+try:
+    import faiss
+    FAISS_AVAILABLE = True
+except ImportError:
+    FAISS_AVAILABLE = False
+
 
 OCCASION_KEYWORDS = {
     # --- Indian Festivals ---
@@ -376,6 +388,16 @@ class RecommendationEngine:
         )
         self.tfidf_matrix = self.vectorizer.fit_transform(self.corpus)
 
+        self.embeddings = None
+        self.faiss_index = None
+        if EMBEDDING_MODEL is not None:
+            self.embeddings = EMBEDDING_MODEL.encode(self.corpus, show_progress_bar=False)
+            if FAISS_AVAILABLE:
+                dim = self.embeddings.shape[1]
+                self.faiss_index = faiss.IndexFlatIP(dim)
+                faiss.normalize_L2(self.embeddings)
+                self.faiss_index.add(self.embeddings)
+
     def _normalize_occasion(self, occasion: str) -> str:
         occasion_lower = occasion.lower().strip()
         for key in OCCASION_KEYWORDS:
@@ -407,7 +429,20 @@ class RecommendationEngine:
         query_text = re.sub(r"\s+", " ", query_text).strip()
 
         query_vec = self.vectorizer.transform([query_text])
-        semantic_scores = cosine_similarity(query_vec, self.tfidf_matrix).flatten()
+        tfidf_scores = cosine_similarity(query_vec, self.tfidf_matrix).flatten()
+
+        if self.faiss_index is not None and self.embeddings is not None:
+            query_emb = EMBEDDING_MODEL.encode([query_text])
+            faiss.normalize_L2(query_emb)
+            faiss_scores, _ = self.faiss_index.search(query_emb, len(self.products))
+            emb_scores = faiss_scores.flatten()
+            semantic_scores = tfidf_scores * 0.4 + emb_scores * 0.6
+        elif self.embeddings is not None:
+            query_emb = EMBEDDING_MODEL.encode([query_text])
+            emb_scores = cosine_similarity(query_emb, self.embeddings).flatten()
+            semantic_scores = tfidf_scores * 0.4 + emb_scores * 0.6
+        else:
+            semantic_scores = tfidf_scores
 
         results = []
         for i, product in enumerate(self.products):

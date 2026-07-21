@@ -8,7 +8,7 @@ An AI-powered recommendation engine that suggests relevant products from a catal
 |---|---|
 | Backend | Python 3.10+, FastAPI |
 | Frontend | HTML5, CSS3, Vanilla JS |
-| Recommendation Engine | TF-IDF (scikit-learn) + Keyword Scoring |
+| Recommendation Engine | TF-IDF + Sentence-Transformers Embeddings + FAISS Vector Search + Keyword Scoring |
 | Server | Uvicorn |
 
 ## Project Structure
@@ -59,21 +59,25 @@ Navigate to `http://127.0.0.1:8000` — the frontend loads automatically.
 
 ## Recommendation Approach
 
-### Hybrid: TF-IDF Semantic Similarity + Keyword Boost
+### Hybrid: TF-IDF + Sentence-Transformers Embeddings + FAISS Vector Search + Keyword Boost
 
-The engine uses a two-layer scoring system:
+The engine uses a multi-layer scoring system:
 
-**Layer 1 — TF-IDF Cosine Similarity (60% weight)**
+**Layer 1 — TF-IDF Cosine Similarity (24% weight)**
 - All product texts (title + description + brand + category) are vectorized using TF-IDF with bigrams
-- The user's occasion query is transformed into the same vector space
-- Cosine similarity measures semantic relevance between query and each product
+- Captures term-level relevance between query and products
 
-**Layer 2 — Keyword Boost (40% weight)**
+**Layer 2 — Semantic Embeddings via FAISS (36% weight)**
+- Uses `all-MiniLM-L6-v2` model from HuggingFace to generate dense semantic vectors
+- FAISS IndexFlatIP enables fast approximate nearest neighbor search
+- Captures meaning and context beyond keyword matching
+- Falls back to TF-IDF-only if model fails to load
+
+**Layer 3 — Keyword Boost (40% weight)**
 - A curated dictionary maps occasions to relevant keywords (e.g., "Birthday" → gift, cake, chocolate, flower, celebration)
 - Products containing more matching keywords receive a higher boost score
-- This ensures known-relevant products rank prominently
 
-**Final Score = (0.6 × semantic_similarity) + (0.4 × keyword_boost)**
+**Final Score = (0.24 × tfidf_similarity) + (0.36 × faiss_embedding_score) + (0.40 × keyword_boost)**
 
 ### Why This Approach?
 
